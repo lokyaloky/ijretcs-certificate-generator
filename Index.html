@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>IJ-RETCS Premium Certificate Generator</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            background: #eef3f7;
+            color: #102d49;
+            font-family: Arial, sans-serif
+        }
+
+        .bar {
+            background: linear-gradient(110deg, #062b4d, #0b4765);
+            color: white;
+            padding: 18px 4%;
+            display: flex;
+            align-items: center;
+            gap: 20px
+        }
+
+        .bar img {
+            height: 54px;
+            background: white;
+            padding: 3px;
+            border-radius: 5px
+        }
+
+        .bar h1 {
+            font-size: 20px;
+            margin: 0
+        }
+
+        .bar p {
+            margin: 4px 0 0;
+            font-size: 12px;
+            color: #c7e0ea
+        }
+
+        .app {
+            max-width: 1450px;
+            margin: 22px auto;
+            padding: 0 18px;
+            display: grid;
+            grid-template-columns: 340px 1fr;
+            gap: 20px
+        }
+
+        .form,
+        .preview {
+            background: white;
+            border: 1px solid #d5e1e8;
+            border-radius: 14px;
+            padding: 20px;
+            box-shadow: 0 8px 25px #12334c12
+        }
+
+        .form h2 {
+            margin: 0 0 18px
+        }
+
+        .field {
+            margin-bottom: 13px
+        }
+
+        label {
+            display: block;
+            font-size: 12px;
+            font-weight: bold;
+            margin-bottom: 6px;
+            color: #3c586b
+        }
+
+        input,
+        textarea,
+        select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #b9cbd8;
+            border-radius: 7px;
+            font: 14px Arial;
+            background: #fbfdff
+        }
+
+        textarea {
+            height: 75px;
+            resize: vertical
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 18px
+        }
+
+        button {
+            padding: 12px 15px;
+            border: 0;
+            border-radius: 7px;
+            font-weight: bold;
+            cursor: pointer
+        }
+
+        .go {
+            background: #08385e;
+            color: white
+        }
+
+        .alt {
+            background: #e5eef5;
+            color: #103b5c
+        }
+
+        .preview h2 {
+            margin: 0 0 13px;
+            font-size: 18px
+        }
+
+        .sheetwrap {
+            background: #e5ebef;
+            padding: 12px;
+            border-radius: 10px;
+            overflow: auto
+        }
+
+        .sheet {
+            width: 100%;
+            min-width: 650px;
+            aspect-ratio: 297/210;
+            background: #fff;
+            position: relative;
+            overflow: hidden;
+            padding: 4.4%;
+            text-align: center;
+            color: #0b2c4d
+        }
+
+        .frame {
+            position: absolute;
+            inset: 2%;
+            border: 2px solid #0d4266
+        }
+
+        .frame2 {
+            position: absolute;
+            inset: 2.8%;
+            border: 1px solid #c2a25c
+        }
+
+        .corner {
+            position: absolute;
+            width: 75px;
+            height: 75px;
+            border: solid #0b4265
+        }
+
+        .a {
+            top: 2%;
+            left: 2%;
+            border-width: 5px 0 0 5px
+        }
+
+        .b {
+            top: 2%;
+            right: 2%;
+            border-width: 5px 5px 0 0
+        }
+
+        .c {
+            bottom: 2%;
+            left: 2%;
+            border-width: 0 0 5px 5px
+        }
+
+        .d {
+            bottom: 2%;
+            right: 2%;
+            border-width: 0 5px 5px 0
+        }
+
+        .ribbon {
+            position: absolute;
+            width: 240px;
+            height: 18px;
+            background: linear-gradient(90deg, #082d4c, #d4ae53, #082d4c);
+            transform: rotate(-40deg);
+            top: 5%;
+            left: -6%;
+            box-shadow: 0 3px 5px #7775
+        }
+
+        .ribbon2 {
+            position: absolute;
+            width: 240px;
+            height: 18px;
+            background: linear-gradient(90deg, #082d4c, #d4ae53, #082d4c);
+            transform: rotate(-40deg);
+            bottom: 5%;
+            right: -6%
+        }
+
+        .bodycert {
+            position: relative;
+            z-index: 2;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            flex-direction: column
+        }
+
+        .headcert {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 18px;
+            width: 82%;
+            border-bottom: 1px solid #c6a65d;
+            padding-bottom: 10px
+        }
+
+        .headcert img {
+            max-width: 135px;
+            height: 50px;
+            object-fit: contain
+        }
+
+        .headtext {
+            text-align: left;
+            font: clamp(11px, 1.3vw, 17px) Georgia, serif;
+            line-height: 1.25
+        }
+
+        .smallsite {
+            font: 9px Arial;
+            color: #607b8b;
+            margin-top: 3px
+        }
+
+        .orn {
+            color: #b18b32;
+            letter-spacing: 4px;
+            font-size: clamp(8px, .9vw, 12px);
+            margin-top: 12px
+        }
+
+        .ctitle {
+            font: italic clamp(24px, 3.3vw, 44px) Georgia, serif;
+            color: #0c365a;
+            margin: 4px 0 10px
+        }
+
+        .certsub {
+            font: italic clamp(9px, 1vw, 13px) Georgia, serif;
+            color: #435b6b
+        }
+
+        .recipient {
+            font: bold clamp(20px, 2.6vw, 35px) Georgia, serif;
+            color: #0b2e51;
+            margin: 8px 0;
+            border-bottom: 1px solid #bfa45f;
+            padding: 0 20px 7px;
+            max-width: 85%;
+            overflow-wrap: anywhere
+        }
+
+        .paper {
+            background: #edf4fa;
+            border: 1px solid #c7dce9;
+            border-radius: 8px;
+            padding: 9px 20px;
+            font: bold clamp(11px, 1.4vw, 18px) Georgia, serif;
+            max-width: 82%;
+            margin: 8px 0;
+            color: #123b5e
+        }
+
+        .details {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            font-size: clamp(7px, .8vw, 10px);
+            color: #425d70;
+            margin-top: 8px
+        }
+
+        .foot {
+            display: flex;
+            align-items: end;
+            justify-content: space-between;
+            width: 88%;
+            margin-top: auto;
+            padding-bottom: 1%;
+            gap: 12px
+        }
+
+        .qr {
+            font-size: 8px;
+            color: #4d6473;
+            display: flex;
+            flex-direction: column;
+            align-items: center
+        }
+
+        .seal {
+            width: 55px;
+            height: 55px;
+            border: 3px double #b28d36;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #987521;
+            font: bold 9px Georgia;
+            line-height: 1.1;
+            background: #fff9e9
+        }
+
+        .sig {
+            width: 25%;
+            font-size: clamp(7px, .75vw, 10px)
+        }
+
+        .sigline {
+            border-top: 1px solid #6b8798;
+            margin-bottom: 5px
+        }
+
+        .bottomstrip {
+            position: absolute;
+            bottom: 2%;
+            left: 3%;
+            right: 3%;
+            background: #092f50;
+            color: white;
+            padding: 8px 20px;
+            font-size: clamp(7px, .75vw, 10px);
+            display: flex;
+            justify-content: space-between;
+            z-index: 3
+        }
+
+        .certnum {
+            position: absolute;
+            top: 5%;
+            right: 5%;
+            font-size: 8px;
+            color: #6b8190;
+            z-index: 3
+        }
+
+        .hint {
+            font-size: 12px;
+            color: #71838b;
+            line-height: 1.5
+        }
+
+        @media(max-width:900px) {
+            .app {
+                grid-template-columns: 1fr
+            }
+
+            .bar h1 {
+                font-size: 16px
+            }
+        }
+
+        @media print {
+
+            .bar,
+            .form,
+            .preview h2 {
+                display: none
+            }
+
+            .app {
+                display: block;
+                margin: 0;
+                padding: 0
+            }
+
+            .preview {
+                padding: 0;
+                border: 0
+            }
+
+            .sheetwrap {
+                padding: 0;
+                background: white
+            }
+
+            .sheet {
+                min-width: 0;
+                width: 100vw;
+                height: 70.7vw
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header class="bar"><img src="https://ijretcsjournal.org/plugins/themes/ijretcs/media/logo.jpeg" alt="IJ-RETCS">
+        <div>
+            <h1>IJ-RETCS · Certificate Studio</h1>
+            <p>International Journal of Research in Educational Technology and Computer Science</p>
+        </div>
+    </header>
+    <div class="app">
+        <section class="form">
+            <h2>Generate Certificate</h2>
+            <div class="field"><label>Certificate Type</label><select id="type">
+                    <option>Certificate of Publication</option>
+                    <option>Certificate of Authorship</option>
+                </select></div>
+            <div class="field"><label>Manuscript ID *</label><input id="mid" value="IJRETCS-2026-001"></div>
+            <div class="field"><label>Author Name *</label><input id="author" value="Author Name"></div>
+            <div class="field"><label>Research Paper Title *</label><textarea
+                    id="paper">Research Paper Title Goes Here</textarea></div>
+            <div class="field"><label>DOI (if available)</label><input id="doi" placeholder="https://doi.org/..."></div>
+            <div class="field"><label>Publication Date *</label><input id="date" type="date"></div>
+            <div class="field"><label>Certificate Number</label><input id="num"></div>
+            <div class="field"><label>Editor-in-Chief / Editorial Signature Image (PNG/JPG)</label><input
+                    id="signatureUpload" type="file" accept="image/png,image/jpeg,image/webp"></div>
+            <div class="field"><label>Authorized Signatory</label><input id="sign" value="Editor-in-Chief"></div>
+            <label><input id="showqr" type="checkbox" checked style="width:auto"> Show QR code</label>
+            <div class="actions"><button class="go" onclick="pdf()">Generate & Download PDF</button><button class="alt"
+                    onclick="window.print()">Print</button><button class="alt" onclick="reset()">Clear</button></div>
+            <p class="hint">Live preview. Upload the Editor-in-Chief signature image to place it on the certificate.
+                Signature is included in PDF export.</p>
+        </section>
+        <section class="preview">
+            <h2>Certificate Preview</h2>
+            <div class="sheetwrap">
+                <div class="sheet" id="sheet">
+                    <div class="frame"></div>
+                    <div class="frame2"></div>
+                    <div class="corner a"></div>
+                    <div class="corner b"></div>
+                    <div class="corner c"></div>
+                    <div class="corner d"></div>
+                    <div class="ribbon"></div>
+                    <div class="ribbon2"></div>
+                    <div class="certnum">CERTIFICATE NO. <b id="vnum"></b></div>
+                    <div class="bodycert">
+                        <div class="headcert"><img src="https://ijretcsjournal.org/plugins/themes/ijretcs/media/logo.jpeg" alt="IJ-RETCS">
+                            <div class="headtext">International Journal of Research in<br><b>Educational Technology and
+                                    Computer Science</b>
+                                <div class="smallsite">ijretcsjournal.org · info@ijretcsjournal.org</div>
+                            </div>
+                        </div>
+                        <div class="orn">✦ ACADEMIC RECOGNITION ✦</div>
+                        <div class="ctitle" id="vtype">Certificate of Publication</div>
+                        <div class="certsub">This certificate is proudly presented to</div>
+                        <div class="recipient" id="vauthor">Author Name</div>
+                        <div class="certsub">in recognition of the publication of the research article</div>
+                        <div class="paper" id="vpaper">Research Paper Title Goes Here</div>
+                        <div class="certsub">in the International Journal of Research in Educational Technology and
+                            Computer Science (IJ-RETCS)</div>
+                        <div class="details"><span><b>Manuscript ID</b><br><span
+                                    id="vmid"></span></span><span><b>Publication Date</b><br><span
+                                    id="vdate"></span></span><span><b>DOI</b><br><span id="vdoi">—</span></span></div>
+                        <div class="foot">
+                            <div class="seal">IJ-RETCS<br>ACADEMIC<br>SEAL</div>
+                            <div class="sig"><img id="signaturePreview" alt="Uploaded signature"
+                                    style="display:none;max-width:100%;height:38px;object-fit:contain;margin:0 auto 4px">
+                                <div class="sigline"></div><b id="vsign">Editor-in-Chief</b><br>Authorized Signatory
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bottomstrip"><span id="vbottom"></span><span>https://ijretcsjournal.org</span></div>
+                </div>
+            </div>
+        </section>
+    </div>
+    <script>
+        const ids = ["type", "mid", "author", "paper", "doi", "date", "num", "sign"]; function gen() { return "IJRETCS-PUB-" + new Date().getFullYear() + "-" + Math.random().toString(36).slice(2, 7).toUpperCase() }
+        function df(v) { return v ? new Date(v + "T00:00:00").toLocaleDateString("en-GB", { day: "2-digit", month: "long", year: "numeric" }) : "—" }
+        function upd() { vtype.textContent = type.value; vauthor.textContent = author.value || "Author Name"; vpaper.textContent = paper.value || "Research Paper Title"; vmid.textContent = mid.value || "—"; vdate.textContent = df(date.value); vdoi.textContent = doi.value || "—"; vnum.textContent = num.value; vsign.textContent = sign.value || "Editor-in-Chief"; vbottom.textContent = "Certificate No.: " + num.value }
+        ids.forEach(x => document.getElementById(x).addEventListener("input", upd)); date.value = new Date().toISOString().slice(0, 10); num.value = gen(); upd(); new QRCode(qr, { text: "https://ijretcsjournal.org/", width: 48, height: 48, colorDark: "#0b2c4d", colorLight: "#fff" });
+        showqr.addEventListener("change", () => qr.style.display = showqr.checked ? "block" : "none");
+        function reset() { ids.forEach(x => document.getElementById(x).value = ""); date.value = new Date().toISOString().slice(0, 10); num.value = gen(); sign.value = "Editor-in-Chief"; upd() }
+        async function pdf() { try { let c = await html2canvas(sheet, { scale: 2, useCORS: true, backgroundColor: "#fff" }); let d = new jspdf.jsPDF({ orientation: "landscape", unit: "mm", format: "a4" }); d.addImage(c.toDataURL("image/jpeg", .97), "JPEG", 0, 0, 297, 210); d.save((num.value || "IJRETCS-Certificate").replace(/[^a-z0-9_-]/gi, "_") + ".pdf") } catch (e) { alert("PDF export issue. Try Print → Save as PDF. " + e.message) } }
+    </script>
+</body>
+
+</html>
